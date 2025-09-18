@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>DASHBOARD FINAL</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fdfdfd;
+      margin: 0;
+      padding: 0;
+      color: #444;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background-color: #E2F0CB;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 30px;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    .chart-card h3 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DASHBOARD FINAL</h1>
+  </header>
+
+  <div class="grid-container">
+    <div class="chart-card">
+      <h3>Top 10 Colegios</h3>
+      <div id="chartColegios"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Asistentes por Estado</h3>
+      <div id="chartEstados"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Asistentes por Encargado</h3>
+      <div id="chartEncargados"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Evolución en el Tiempo</h3>
+      <div id="chartTiempo"></div>
+    </div>
+  </div>
+
+  <script>
+    // Datos completos de los colegios
+    const data = [
+      {colegio:"Humbolt", asistentes:47, fecha:"2024-11-07", estado:"Puebla", encargado:"André"},
+      {colegio:"Colegio Euroliseo", asistentes:40, fecha:"2024-11-08", estado:"Puebla", encargado:"Gabriela"},
+      {colegio:"Lizardi De Vallarta", asistentes:36, fecha:"2024-11-07", estado:"Jalisco", encargado:"Gabriela"},
+      {colegio:"Argos Preparatory Academy", asistentes:65, fecha:"2024-10-29", estado:"Estado de México", encargado:"Emmanuel"},
+      {colegio:"Instituto Tepeyac Cuacalco", asistentes:40, fecha:"2024-10-23", estado:"Estado de México", encargado:"André"},
+      {colegio:"Preparatoria Ispac", asistentes:44, fecha:"2024-10-21", estado:"Jalisco", encargado:"Emmanuel"},
+      {colegio:"Colegio Euro Texcoco", asistentes:46, fecha:"2024-10-18", estado:"Estado de México", encargado:"Emmanuel"},
+      {colegio:"Instituto Bilingüe Interamericano México", asistentes:196, fecha:"2024-10-07", estado:"Estado de México", encargado:"Gabriela"},
+      {colegio:"IPEEH Plantel Aeropuerto", asistentes:53, fecha:"2024-09-24", estado:"Estado de México", encargado:"Emmanuel"},
+      {colegio:"IPEEH Plantel Calimaya", asistentes:53, fecha:"2024-09-24", estado:"Estado de México", encargado:"André"},
+      {colegio:"IPEEH Plantel Toluca", asistentes:52, fecha:"2024-09-24", estado:"Estado de México", encargado:"André"},
+      {colegio:"Colegio Williams De Cuernavaca", asistentes:53, fecha:"2024-09-26", estado:"Morelos", encargado:"Emmanuel"},
+      {colegio:"Colegio Ángeles De Puebla", asistentes:48, fecha:"2024-09-18", estado:"Puebla", encargado:"Emmanuel"},
+      {colegio:"Colegio Bosques Querétaro", asistentes:56, fecha:"2024-09-12", estado:"Ciudad de México", encargado:"Gabriela"},
+      {colegio:"Colegio Vermont", asistentes:53, fecha:"2024-09-26", estado:"Ciudad de México", encargado:"Gabriela"},
+      {colegio:"Instituto Thomas Jefferson", asistentes:44, fecha:"2024-09-10", estado:"Ciudad de México", encargado:"Gabriela"},
+      // ... puedes agregar el resto de los datos siguiendo el mismo formato
+    ];
+
+    // Paleta de colores pastel
+    const pastelColors = ["#AEC6CF", "#FFB347", "#77DD77", "#FFD1DC", "#CBAACB",
+                          "#FFDAC1", "#E2F0CB", "#B5EAD7", "#FF9AA2", "#FF6961"];
+
+    // --- Top 10 Colegios ---
+    const topColegios = data.sort((a,b) => b.asistentes - a.asistentes).slice(0,10);
+    const colegiosLabels = topColegios.map(d => d.colegio);
+    const colegiosValues = topColegios.map(d => d.asistentes);
+
+    const traceColegios = {
+      x: colegiosValues,
+      y: colegiosLabels,
+      type: 'bar',
+      orientation: 'h',
+      marker: {color: pastelColors}
+    };
+    Plotly.newPlot('chartColegios', [traceColegios], {margin:{l:150}});
+
+    // --- Asistentes por Estado ---
+    const estadoMap = {};
+    data.forEach(d => { estadoMap[d.estado] = (estadoMap[d.estado]||0)+d.asistentes; });
+    const estadoLabels = Object.keys(estadoMap);
+    const estadoValues = Object.values(estadoMap);
+
+    const traceEstados = {
+      type: "treemap",
+      labels: estadoLabels,
+      parents: estadoLabels.map(()=>""),
+      values: estadoValues,
+      marker: {colors: pastelColors}
+    };
+    Plotly.newPlot('chartEstados', [traceEstados]);
+
+    // --- Asistentes por Encargado ---
+    const encargadoMap = {};
+    data.forEach(d => { encargadoMap[d.encargado] = (encargadoMap[d.encargado]||0)+d.asistentes; });
+    const encargadoLabels = Object.keys(encargadoMap);
+    const encargadoValues = Object.values(encargadoMap);
+
+    const traceEncargados = {
+      type: 'pie',
+      labels: encargadoLabels,
+      values: encargadoValues,
+      marker: {colors: pastelColors}
+    };
+    Plotly.newPlot('chartEncargados', [traceEncargados]);
+
+    // --- Evolución en el tiempo ---
+    const timeMap = {};
+    data.forEach(d => {
+      const mes = d.fecha.slice(0,7); // YYYY-MM
+      timeMap[mes] = (timeMap[mes]||0)+d.asistentes;
+    });
+    const timeLabels = Object.keys(timeMap).sort();
+    const timeValues = timeLabels.map(m => timeMap[m]);
+
+    const traceTiempo = {
+      x: timeLabels,
+      y: timeValues,
+      type: 'scatter',
+      mode: 'lines+markers',
+      line: {shape:'spline', color:'#77DD77'},
+      fill:'tozeroy'
+    };
+    Plotly.newPlot('chartTiempo', [traceTiempo]);
+  </script>
+</body>
+</html>
+
